@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply font-sans text-navy-900 bg-ivory-100;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif;
+  }
+
+  ::selection {
+    @apply bg-gold-400/30 text-navy-900;
+  }
+}
+
+@layer components {
+  /* Custom datepicker styles */
+  .react-datepicker-wrapper {
+    @apply w-full;
+  }
+  .react-datepicker-wrapper input {
+    @apply w-full;
+  }
+  .react-datepicker-popper {
+    z-index: 9999 !important;
+  }
+  .react-datepicker {
+    @apply !border-ivory-300 !font-sans !shadow-xl !rounded-none;
+  }
+  .react-datepicker__header {
+    @apply !bg-navy-900 !border-navy-800;
+  }
+  .react-datepicker__current-month,
+  .react-datepicker__day-name {
+    @apply !text-ivory-200;
+  }
+  .react-datepicker__day {
+    @apply !rounded-none hover:!bg-gold-500/20;
+  }
+  .react-datepicker__day--selected {
+    @apply !bg-gold-500 !text-navy-900;
+  }
+  .react-datepicker__day--keyboard-selected {
+    @apply !bg-gold-400/30;
+  }
+  .react-datepicker__navigation-icon::before {
+    @apply !border-ivory-300;
+  }
+
+  /* Lightbox overrides */
+  .yarl__root {
+    --yarl__color_backdrop: rgba(5, 8, 15, 0.95) !important;
+  }
+
+  /* Gold divider */
+  .divider-gold {
+    @apply h-px w-12 bg-gold-500 mx-auto;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
