@@ -69,6 +69,12 @@ export function Header({ locale }: { locale: string }) {
 
           {/* Right side */}
           <div className="flex items-center gap-4">
+            <a
+              href="tel:+380735855455"
+              className="hidden lg:block font-sans text-[11px] tracking-[0.15em] text-ivory-300 hover:text-gold-400 transition-colors duration-300"
+            >
+              +38 073 585 54 55
+            </a>
             <LanguageSwitcher locale={locale} />
 
             <Link
