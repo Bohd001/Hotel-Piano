@@ -120,8 +120,8 @@ export const rooms: Room[] = [
     id: 'standard-4',
     slug: 'standard-4',
     category: 'standard',
-    nameUk: 'Стандартний номер №4',
-    nameEn: 'Standard Room №4',
+    nameUk: 'Стандартний номер №6',
+    nameEn: 'Standard Room №6',
     shortDescriptionUk: 'Просторий стандарт із двома окремими ліжками.',
     shortDescriptionEn: 'A spacious standard room with two separate single beds.',
     descriptionUk:
