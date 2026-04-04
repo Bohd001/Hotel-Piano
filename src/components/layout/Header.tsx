@@ -72,7 +72,7 @@ export function Header({ locale }: { locale: string }) {
             <LanguageSwitcher locale={locale} />
 
             <Link
-              href="/rooms"
+              href="/contact"
               className={cn(
                 'hidden lg:inline-flex items-center h-9 px-6',
                 'font-sans text-[10px] tracking-[0.2em] uppercase',
@@ -109,7 +109,7 @@ export function Header({ locale }: { locale: string }) {
               </Link>
             ))}
             <Link
-              href="/rooms"
+              href="/contact"
               className="mt-2 inline-flex items-center justify-center h-10 border border-gold-500/70 text-gold-400 font-sans text-[10px] tracking-[0.2em] uppercase hover:bg-gold-500 hover:text-navy-900 transition-all"
             >
               {t('book')}
