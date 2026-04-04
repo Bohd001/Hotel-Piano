@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
-const navKeys = ['rooms', 'gallery', 'about', 'contact'] as const
+const navKeys = ['rooms', 'about', 'contact'] as const
 
 export function Header({ locale }: { locale: string }) {
   const t = useTranslations('nav')

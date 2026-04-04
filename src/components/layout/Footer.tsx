@@ -70,7 +70,6 @@ export function Footer({ locale }: { locale: string }) {
               {[
                 { href: '/', labelUk: 'Головна', labelEn: 'Home' },
                 { href: '/rooms', labelUk: 'Номери', labelEn: 'Rooms' },
-                { href: '/gallery', labelUk: 'Галерея', labelEn: 'Gallery' },
                 { href: '/about', labelUk: 'Про готель', labelEn: 'About' },
                 { href: '/contact', labelUk: 'Контакти', labelEn: 'Contact' },
               ].map((item) => (
