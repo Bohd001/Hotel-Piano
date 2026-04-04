@@ -1,81 +1,10 @@
 // ============================================
 // EasyMS HTTP Client
-//
-// Low-level fetch wrapper for EasyMS API.
-// All credentials come from environment variables.
+// Base URL: https://my.easyms.co
+// Auth: POST /api/integration/auth → JWT Bearer token
 // ============================================
 
-const EASYMS_API_URL = process.env.EASYMS_API_URL
-const EASYMS_API_KEY = process.env.EASYMS_API_KEY
-
-if (!EASYMS_API_URL || !EASYMS_API_KEY) {
-  // Only warn — do not throw at module-load time so the app boots in dev
-  console.warn(
-    '[EasyMS] Missing env variables: EASYMS_API_URL and/or EASYMS_API_KEY. ' +
-      'Set them in .env.local before going to production.'
-  )
-}
-
-export class EasyMSClient {
-  private baseUrl: string
-  private apiKey: string
-
-  constructor() {
-    this.baseUrl = (EASYMS_API_URL ?? '').replace(/\/$/, '')
-    this.apiKey = EASYMS_API_KEY ?? ''
-  }
-
-  /**
-   * Generic fetch helper.
-   * TODO: Adjust authentication header name/scheme to match
-   *       what EasyMS actually expects (Bearer, X-Api-Key, Basic, etc.)
-   */
-  async request<T>(
-    path: string,
-    options: RequestInit = {}
-  ): Promise<T> {
-    const url = `${this.baseUrl}${path}`
-
-    const response = await fetch(url, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        // TODO: Replace this header with the correct EasyMS auth header
-        'X-Api-Key': this.apiKey,
-        // 'Authorization': `Bearer ${this.apiKey}`,
-        ...options.headers,
-      },
-    })
-
-    if (!response.ok) {
-      let errorBody: unknown
-      try {
-        errorBody = await response.json()
-      } catch {
-        errorBody = await response.text()
-      }
-      console.error('[EasyMS] API error', response.status, errorBody)
-      throw new EasyMSApiError(
-        `EasyMS API error: ${response.status} ${response.statusText}`,
-        response.status,
-        errorBody
-      )
-    }
-
-    return response.json() as Promise<T>
-  }
-
-  async get<T>(path: string): Promise<T> {
-    return this.request<T>(path, { method: 'GET' })
-  }
-
-  async post<T>(path: string, body: unknown): Promise<T> {
-    return this.request<T>(path, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    })
-  }
-}
+const BASE_URL = 'https://my.easyms.co'
 
 export class EasyMSApiError extends Error {
   status: number
@@ -89,5 +18,63 @@ export class EasyMSApiError extends Error {
   }
 }
 
-// Singleton instance
-export const easymsClient = new EasyMSClient()
+// Cache JWT token in memory
+let cachedToken: string | null = null
+let tokenExpiry: number = 0
+
+async function getToken(): Promise<string> {
+  if (cachedToken && Date.now() < tokenExpiry - 60_000) {
+    return cachedToken
+  }
+
+  const username = process.env.EASYMS_USERNAME
+  const password = process.env.EASYMS_PASSWORD
+
+  if (!username || !password) {
+    throw new Error('[EasyMS] Missing EASYMS_USERNAME or EASYMS_PASSWORD env variables')
+  }
+
+  const res = await fetch(`${BASE_URL}/api/integration/auth`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  })
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => res.text())
+    throw new EasyMSApiError(`EasyMS auth failed: ${res.status}`, res.status, body)
+  }
+
+  const data = await res.json()
+  cachedToken = data.access_token as string
+  tokenExpiry = Date.now() + 55 * 60 * 1000
+  return cachedToken
+}
+
+export async function easymsRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = await getToken()
+
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+      ...options.headers,
+    },
+  })
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => res.text())
+    throw new EasyMSApiError(`EasyMS API error: ${res.status} ${res.statusText}`, res.status, body)
+  }
+
+  return res.json() as Promise<T>
+}
+
+export async function easymsGet<T>(path: string): Promise<T> {
+  return easymsRequest<T>(path, { method: 'GET' })
+}
+
+export async function easymsPost<T>(path: string, body: unknown): Promise<T> {
+  return easymsRequest<T>(path, { method: 'POST', body: JSON.stringify(body) })
+}

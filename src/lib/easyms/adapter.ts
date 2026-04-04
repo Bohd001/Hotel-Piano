@@ -1,70 +1,50 @@
 // ============================================
 // EasyMS Adapter
+// Real API integration based on EasyMS docs:
+// https://docs.easyms.co/swagger-ui.html
 //
-// This is the main integration point between
-// the hotel website and the EasyMS API.
-//
-// HOW TO CONNECT:
-// 1. Find each TODO comment below
-// 2. Replace the placeholder endpoint paths with
-//    the real EasyMS API endpoints from their docs
-// 3. Adjust the request/response mapping to match
-//    the actual EasyMS data shapes
-// 4. Set EASYMS_API_URL and EASYMS_API_KEY in .env.local
+// Required env variables:
+//   EASYMS_USERNAME     — ваш логін в EasyMS
+//   EASYMS_PASSWORD     — ваш пароль в EasyMS
+//   EASYMS_ORGANIZATION_ID — ID організації в EasyMS
+//   EASYMS_RATE_ID      — ID тарифу (отримати через GET /api/integration/rates)
 // ============================================
 
-import { easymsClient, EasyMSApiError } from './client'
-import type {
-  EasyMSCheckAvailabilityPayload,
-  EasyMSCreateReservationPayload,
-  EasyMSAvailabilityResponse,
-  EasyMSReservationResponse,
-} from './types'
-import type {
-  AvailabilityRequest,
-  AvailabilityResponse,
-  BookingRequest,
-  BookingResponse,
-} from '@/types'
+import { easymsGet, easymsPost, EasyMSApiError } from './client'
+import type { AvailabilityRequest, AvailabilityResponse, BookingRequest, BookingResponse } from '@/types'
 
-const HOTEL_ID = process.env.EASYMS_HOTEL_ID ?? 'REPLACE_HOTEL_ID'
+const ORGANIZATION_ID = parseInt(process.env.EASYMS_ORGANIZATION_ID ?? '0', 10)
+const DEFAULT_RATE_ID = parseInt(process.env.EASYMS_RATE_ID ?? '0', 10)
 
 // ─── Availability Check ──────────────────────────────────────────
 
 /**
- * Check if a room is available for the given dates.
- *
- * TODO:
- *  1. Replace '/availability/check' with the real EasyMS endpoint
- *  2. Adjust the request payload fields to match EasyMS docs
- *  3. Adjust the response mapping
+ * Check room availability via GET /api/integration/categories
+ * Returns freeRoomsCount for the requested category and date range.
  */
 export async function checkRoomAvailability(
   request: AvailabilityRequest
 ): Promise<AvailabilityResponse> {
   try {
-    const payload: EasyMSCheckAvailabilityPayload = {
-      hotelId: HOTEL_ID,
-      roomId: request.roomId, // This should be the easymsRoomId from rooms.ts
-      arrivalDate: request.checkIn,
-      departureDate: request.checkOut,
-      adultsCount: request.guests,
-    }
+    const params = new URLSearchParams({
+      organizationId: String(ORGANIZATION_ID),
+      dateFrom: request.checkIn,
+      dateTo: request.checkOut,
+      categoryIds: request.roomId,
+    })
 
-    // TODO: Replace '/availability/check' with the real EasyMS endpoint path
-    const result = await easymsClient.post<EasyMSAvailabilityResponse>(
-      '/availability/check',
-      payload
-    )
+    const result = await easymsGet<{
+      data: Array<{ id: number; name: string; freeRoomsCount: number }>
+    }>(`/api/integration/categories?${params}`)
 
-    // TODO: Map result fields from actual EasyMS response shape
+    const category = result.data?.find((c) => String(c.id) === String(request.roomId))
+    const available = category != null && category.freeRoomsCount > 0
+
     return {
-      available: result.available,
+      available,
       roomId: request.roomId,
       checkIn: request.checkIn,
       checkOut: request.checkOut,
-      totalPrice: result.price,
-      currency: result.currency,
     }
   } catch (error) {
     if (error instanceof EasyMSApiError) {
@@ -79,61 +59,49 @@ export async function checkRoomAvailability(
 // ─── Create Reservation ─────────────────────────────────────────
 
 /**
- * Create a new reservation in EasyMS.
- *
- * TODO:
- *  1. Replace '/reservations' with the real EasyMS endpoint
- *  2. Adjust the request payload fields to match EasyMS docs
- *  3. Adjust the response mapping
+ * Create a new reservation via POST /api/integration/orders
  */
-export async function createReservation(
-  request: BookingRequest
-): Promise<BookingResponse> {
+export async function createReservation(request: BookingRequest): Promise<BookingResponse> {
   try {
-    const [firstName, ...lastParts] = request.guestName.split(' ')
-    const lastName = lastParts.join(' ') || '-'
+    const checkIn = new Date(request.checkIn)
+    const checkOut = new Date(request.checkOut)
+    const nights = Math.round((checkOut.getTime() - checkIn.getTime()) / 86_400_000)
 
-    const payload: EasyMSCreateReservationPayload = {
-      hotelId: HOTEL_ID,
-      roomId: request.roomId, // easymsRoomId from rooms.ts
-      arrivalDate: request.checkIn,
-      departureDate: request.checkOut,
-      adultsCount: request.guests,
-      guest: {
-        firstName,
-        lastName,
-        phone: request.guestPhone,
+    const payload = {
+      organizationId: ORGANIZATION_ID,
+      customer: {
+        name: request.guestName,
+        telephone: request.guestPhone,
         email: request.guestEmail,
+        remarks: request.comment ?? '',
       },
-      comments: request.comment,
-      source: 'website',
+      rooms: [
+        {
+          categoryId: parseInt(request.roomId, 10),
+          rateId: DEFAULT_RATE_ID,
+          arrival: request.checkIn,
+          departure: request.checkOut,
+          invoice: 0,
+        },
+      ],
     }
 
-    // TODO: Replace '/reservations' with the real EasyMS endpoint path
-    const result = await easymsClient.post<EasyMSReservationResponse>(
-      '/reservations',
+    const result = await easymsPost<{ data: { orderId: string } }>(
+      '/api/integration/orders',
       payload
     )
 
-    // TODO: Map result fields from actual EasyMS response shape
     return {
       success: true,
-      bookingId: result.reservationId,
-      confirmationNumber: result.confirmationCode,
-      message: `Reservation created. Status: ${result.status}`,
+      bookingId: result.data?.orderId,
+      message: `Reservation created for ${nights} night(s).`,
     }
   } catch (error) {
     if (error instanceof EasyMSApiError) {
       console.error('[EasyMS] Reservation creation failed:', error.message, error.body)
-      return {
-        success: false,
-        error: `API error: ${error.message}`,
-      }
+      return { success: false, error: `API error: ${error.message}` }
     }
     console.error('[EasyMS] Unexpected error during reservation creation:', error)
-    return {
-      success: false,
-      error: 'Unexpected error',
-    }
+    return { success: false, error: 'Unexpected error' }
   }
 }
