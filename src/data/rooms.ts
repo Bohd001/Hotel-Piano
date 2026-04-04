@@ -95,7 +95,7 @@ export const rooms: Room[] = [
       'A classic standard room in calm, neutral tones. Features excellent soundproofing and a pleasant atmosphere. Ideal for relaxing after a busy day.',
     capacity: 2,
     size: 20,
-    pricePerNight: 1600,
+    pricePerNight: 1800,
     currency: 'UAH',
     features: { bed: 'Двоспальне ліжко' },
     amenities: [
@@ -130,7 +130,7 @@ export const rooms: Room[] = [
       'A spacious standard room with two separate beds — an ideal option for two travelers or colleagues. Equipped with everything necessary for a comfortable stay.',
     capacity: 2,
     size: 24,
-    pricePerNight: 1900,
+    pricePerNight: 1800,
     currency: 'UAH',
     features: { bed: 'Два окремі ліжка' },
     amenities: [
@@ -165,7 +165,7 @@ export const rooms: Room[] = [
       'The Junior Suite offers significantly more space and an elevated level of comfort. A separate living area with a sofa bed, a double bed, and a shower cabin. Thoughtful interiors and quality textiles create a homely atmosphere with hotel service.',
     capacity: 3,
     size: 38,
-    pricePerNight: 3400,
+    pricePerNight: 2000,
     currency: 'UAH',
     features: { bed: 'Двоспальне ліжко', view: 'Вид на місто', floor: 'Верхні поверхи' },
     amenities: [
@@ -204,7 +204,7 @@ export const rooms: Room[] = [
       'Our flagship Suite is the embodiment of luxury and impeccable comfort. A spacious bedroom with a King-size bed, a separate living room with dining area, a premium bathroom with a standalone bathtub and shower. Panoramic views, concierge service, and everything for an unforgettable stay.',
     capacity: 3,
     size: 65,
-    pricePerNight: 6400,
+    pricePerNight: 2300,
     currency: 'UAH',
     features: { bed: 'Ліжко King-size', view: 'Панорамний вид', floor: 'Пентхаус' },
     amenities: [
