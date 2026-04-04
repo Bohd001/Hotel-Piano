@@ -2,7 +2,7 @@
 
 import Script from 'next/script'
 
-const MODULE_KEY = 'ec993b3f-c4a4-4182-a832-b54becd0c9b5'
+const MODULE_KEY = '20cdd0c9-fd14-4e1a-9029-f0e5e9f2a848'
 
 export function EasyMSWidget() {
   return (
