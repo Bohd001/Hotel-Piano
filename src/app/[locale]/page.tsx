@@ -3,7 +3,6 @@ import { getTranslations } from 'next-intl/server'
 import { HeroSection } from '@/components/sections/HeroSection'
 import { AboutSection } from '@/components/sections/AboutSection'
 import { RoomsSection } from '@/components/sections/RoomsSection'
-import { GallerySection } from '@/components/sections/GallerySection'
 import { AmenitiesSection } from '@/components/sections/AmenitiesSection'
 import { ContactSection } from '@/components/sections/ContactSection'
 
@@ -32,7 +31,6 @@ export default async function HomePage({
       <HeroSection locale={locale} />
       <AboutSection locale={locale} />
       <RoomsSection locale={locale} />
-      <GallerySection locale={locale} />
       <AmenitiesSection locale={locale} />
       <ContactSection locale={locale} />
     </>
