@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { rooms, getRoomBySlug } from '@/data/rooms'
 import { RoomGallery } from '@/components/rooms/RoomGallery'
-import { BookingForm } from '@/components/booking/BookingForm'
+import { EasyMSWidget } from '@/components/booking/EasyMSWidget'
 import { Link } from '@/i18n/navigation'
 import { formatPrice } from '@/lib/utils'
 import {
@@ -178,7 +178,7 @@ export default async function RoomPage({
                   <p className="font-serif text-lg text-navy-900 mb-5">
                     {bt('title')}
                   </p>
-                  <BookingForm initialRoom={room} locale={locale} />
+                  <EasyMSWidget />
                 </div>
               </div>
 

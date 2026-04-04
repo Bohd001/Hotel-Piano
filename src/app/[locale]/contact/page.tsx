@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { ContactSection } from '@/components/sections/ContactSection'
-import { BookingForm } from '@/components/booking/BookingForm'
+import { EasyMSWidget } from '@/components/booking/EasyMSWidget'
 
 export async function generateMetadata({
   params,
@@ -38,7 +38,7 @@ export default async function ContactPage({
 
       {/* Booking section */}
       <section className="py-24 bg-ivory-100">
-        <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <p className="font-sans text-[11px] tracking-[0.3em] uppercase text-gold-600 mb-2">
               {locale === 'uk' ? 'Бронювання' : 'Reservation'}
@@ -47,9 +47,7 @@ export default async function ContactPage({
               {locale === 'uk' ? 'Забронювати номер' : 'Book a Room'}
             </h2>
           </div>
-          <div className="bg-white border border-ivory-300 p-8">
-            <BookingForm locale={locale} />
-          </div>
+          <EasyMSWidget />
         </div>
       </section>
     </div>
