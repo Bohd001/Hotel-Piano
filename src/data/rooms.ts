@@ -202,8 +202,8 @@ export const rooms: Room[] = [
       'Наш флагманський номер Люкс — це втілення розкоші та бездоганного комфорту. Просторий спальний простір із ліжком King-size, окрема вітальна з обіднею зоною, ванна кімната преміум-класу з окремою ванною та душем. Панорамні види, консьєрж-сервіс і все для незабутнього перебування.',
     descriptionEn:
       'Our flagship Suite is the embodiment of luxury and impeccable comfort. A spacious bedroom with a King-size bed, a separate living room with dining area, a premium bathroom with a standalone bathtub and shower. Panoramic views, concierge service, and everything for an unforgettable stay.',
-    capacity: 3,
-    size: 65,
+    capacity: 2,
+    size: 40,
     pricePerNight: 2300,
     currency: 'UAH',
     features: { bed: 'Ліжко King-size', view: 'Панорамний вид', floor: 'Пентхаус' },
